@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Prototype - Enhanced</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom font import for "Inter" */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #f0f2f5; /* Light grey background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            gap: 40px; /* Space between phone and diagram */
+        }
+
+        /* Container for the mobile screen mockups */
+        .phone-container {
+            position: relative;
+            width: 380px; /* Slightly larger for better detail */
+            height: 720px; /* Slightly larger */
+            background-color: white;
+            border-radius: 36px; /* More pronounced rounded corners */
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.25); /* Stronger shadow */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 8px solid #333; /* Phone bezel */
+            box-sizing: content-box;
+            transition: all 0.3s ease-in-out; /* Smooth scale on hover */
+        }
+
+        .phone-container:hover {
+            transform: scale(1.01);
+        }
+
+        /* Screen base styling */
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            background-color: white;
+            overflow-y: auto; /* Scrollable content */
+            border-radius: 28px; /* Inner rounding to match phone container */
+            animation: fadeIn 0.3s ease-out; /* Fade-in transition for screens */
+        }
+
+        /* Active screen styling */
+        .screen.active {
+            display: flex;
+        }
+
+        /* Keyframe for fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* WhatsApp green primary color */
+        .whatsapp-green-500 {
+            background-color: #075e54;
+        }
+
+        .whatsapp-green-600 {
+            background-color: #0d9e8f; /* Lighter for accents, like FAB */
+        }
+
+        .whatsapp-text-green-500 {
+            color: #075e54;
+        }
+
+        /* Chat bubble styling */
+        .chat-bubble-received {
+            background-color: #e0e0e0; /* Light grey for received messages */
+            border-bottom-left-radius: 5px; /* Subtle pointed corner */
+            border-radius: 10px;
+        }
+
+        .chat-bubble-sent {
+            background-color: #dcf8c6; /* Light green for sent messages */
+            border-bottom-right-radius: 5px; /* Subtle pointed corner */
+            border-radius: 10px;
+        }
+
+        /* Scrollbar styling for better aesthetics */
+        .screen::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .screen::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .screen::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Navigation flow diagram styling */
+        .flow-diagram-container {
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 650px; /* Wider to accommodate more nodes */
+            box-sizing: border-box;
+            flex-shrink: 0; /* Prevent it from shrinking */
+        }
+
+        .flow-diagram-container h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .flow-diagram-svg {
+            width: 100%;
+            height: auto;
+            min-height: 800px; /* Adjust height for better spacing */
+        }
+
+        .flow-diagram-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            fill: #333;
+            text-anchor: middle;
+        }
+
+        .flow-diagram-arrow {
+            stroke: #075e54;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+            transition: stroke 0.3s ease-in-out;
+        }
+
+        .flow-diagram-arrow:hover {
+            stroke: #0d9e8f;
+        }
+
+        .flow-diagram-node {
+            fill: #e6ffed; /* Light green background for nodes */
+            stroke: #075e54;
+            stroke-width: 1.5;
+            transition: fill 0.3s ease-in-out, stroke 0.3s ease-in-out;
+        }
+
+        .flow-diagram-node:hover {
+            fill: #c5e3c8;
+            stroke: #0d9e8f;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-wrap lg:flex-nowrap items-center justify-center min-h-screen p-4">
+
+    <!-- Phone Container for the App Prototype -->
+    <div class="phone-container">
+        <!-- Top notch and status bar simulation -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-7 bg-black rounded-b-xl z-20 flex items-center justify-around px-4">
+            <span class="text-white text-xs font-semibold">5G</span>
+            <span class="text-white text-xs font-bold">10:30</span>
+            <i class="fas fa-battery-full text-white text-sm"></i>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="flex flex-col items-center justify-center h-full p-6 bg-gray-50">
+                <img src="https://placehold.co/120x120/075e54/ffffff?text=WA" alt="WhatsApp Icon" class="w-28 h-28 mb-10 rounded-full shadow-lg">
+                <h1 class="text-3xl font-bold text-gray-800 mb-4">Welcome to WhatsApp</h1>
+                <p class="text-gray-600 text-center mb-10 leading-relaxed">Read our <a href="#" class="text-blue-600 font-medium hover:underline">Privacy Policy</a>. Tap "Agree and continue" to accept the <a href="#" class="text-blue-600 font-medium hover:underline">Terms of Service</a>.</p>
+
+                <button class="whatsapp-green-500 text-white font-semibold py-4 px-10 rounded-full text-lg shadow-md mb-12 hover:bg-whatsapp-green-600 transition duration-300 transform hover:scale-105" onclick="showScreen('sms-verification-screen')">
+                    Agree and continue
+                </button>
+
+                <p class="text-gray-500 text-sm">from <span class="font-semibold text-whatsapp-green-500">Meta</span></p>
+            </div>
+        </div>
+
+        <!-- SMS Verification Screen -->
+        <div id="sms-verification-screen" class="screen">
+            <div class="whatsapp-green-500 text-white p-4 flex items-center shadow-md">
+                <button onclick="showScreen('login-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <span class="text-xl font-semibold">Verify your number</span>
+            </div>
+            <div class="flex flex-col items-center justify-start p-6 pt-12 flex-grow">
+                <p class="text-gray-700 text-center mb-6 leading-relaxed">WhatsApp will send an SMS message to verify your phone number. Enter your country code and phone number:</p>
+
+                <div class="flex items-center space-x-2 mb-8 w-full max-w-xs">
+                    <input type="text" value="+1" class="border border-gray-300 rounded-md p-3 text-center w-24 focus:outline-none focus:ring-2 focus:ring-whatsapp-green-500 transition duration-200">
+                    <input type="tel" placeholder="Phone number" class="flex-grow border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-whatsapp-green-500 transition duration-200">
+                </div>
+
+                <p class="text-gray-700 mb-10 text-sm">Carrier SMS charges may apply.</p>
+
+                <button class="whatsapp-green-500 text-white font-semibold py-3 px-8 rounded-full text-lg shadow-md hover:bg-whatsapp-green-600 transition duration-300 transform hover:scale-105" onclick="showScreen('chat-list-screen')">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat List Screen -->
+        <div id="chat-list-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center justify-between shadow-md">
+                <span class="text-xl font-bold">WhatsApp</span>
+                <div class="flex space-x-5">
+                    <i class="fas fa-search text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-ellipsis-v text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="whatsapp-green-500 text-white flex justify-around py-2 shadow-sm">
+                <div class="flex items-center">
+                    <i class="fas fa-camera text-xl opacity-80 cursor-pointer hover:opacity-100 transition duration-200"></i>
+                </div>
+                <button class="py-2 border-b-2 border-white font-semibold px-4 text-sm focus:outline-none transition duration-200">CHATS</button>
+                <button class="py-2 font-semibold px-4 text-sm opacity-70 hover:opacity-100 focus:outline-none transition duration-200" onclick="showScreen('status-screen')">UPDATES</button>
+                <button class="py-2 font-semibold px-4 text-sm opacity-70 hover:opacity-100 focus:outline-none transition duration-200">COMMUNITIES</button>
+                <button class="py-2 font-semibold px-4 text-sm opacity-70 hover:opacity-100 focus:outline-none transition duration-200" onclick="showScreen('calls-screen')">CALLS</button>
+            </div>
+
+            <!-- Chat List Content -->
+            <div class="flex-grow overflow-y-auto bg-gray-50">
+                <!-- Chat Item 1 (Individual Chat) -->
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150" onclick="showScreen('individual-chat-screen')">
+                    <img src="https://placehold.co/50x50/1e88e5/ffffff?text=JD" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">John Doe</span>
+                            <span class="text-xs text-gray-500">10:45 AM</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Hey, how are you doing today?</p>
+                    </div>
+                    <span class="ml-2 bg-whatsapp-green-600 text-white text-xs font-bold px-2 py-1 rounded-full">1</span>
+                </div>
+                <!-- Chat Item 2 (Group Chat) -->
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150" onclick="showScreen('group-chat-screen')">
+                    <img src="https://placehold.co/50x50/8bc34a/ffffff?text=FG" alt="Group Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">Family Group</span>
+                            <span class="text-xs text-gray-500">Yesterday</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">You: Okay, I'll be there!</p>
+                    </div>
+                    <span class="ml-2 bg-whatsapp-green-600 text-white text-xs font-bold px-2 py-1 rounded-full">3</span>
+                </div>
+                <!-- Other Chat Items -->
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/ffb300/ffffff?text=WK" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">Work Team</span>
+                            <span class="text-xs text-gray-500">Tuesday</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Meeting moved to 3 PM.</p>
+                    </div>
+                </div>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/9c27b0/ffffff?text=Sa" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">Sarah</span>
+                            <span class="text-xs text-gray-500">Monday</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Can you send me the notes?</p>
+                    </div>
+                </div>
+                 <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/e91e63/ffffff?text=Mo" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">Mom</span>
+                            <span class="text-xs text-gray-500">2 days ago</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Don't forget to call me!</p>
+                    </div>
+                </div>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/00bcd4/ffffff?text=Br" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-gray-800">Brother</span>
+                            <span class="text-xs text-gray-500">3 days ago</span>
+                        </div>
+                        <p class="text-sm text-gray-600 truncate">Let's catch up soon.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Chat FAB -->
+            <button class="absolute bottom-20 right-4 whatsapp-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg hover:bg-whatsapp-green-500 transition duration-300 transform hover:scale-105">
+                <i class="fas fa-comment"></i>
+            </button>
+
+            <!-- Bottom Navigation Bar (WhatsApp style) -->
+            <div class="bg-gray-100 border-t border-gray-200 py-2 flex justify-around text-gray-500 text-xs shadow-inner">
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-comments text-xl text-whatsapp-green-500"></i>
+                    <span class="mt-1 text-whatsapp-green-500 font-semibold">Chats</span>
+                </button>
+                <button onclick="showScreen('status-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-circle-notch text-xl"></i>
+                    <span class="mt-1">Updates</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-users text-xl"></i>
+                    <span class="mt-1">Communities</span>
+                </button>
+                <button onclick="showScreen('calls-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-phone-alt text-xl"></i>
+                    <span class="mt-1">Calls</span>
+                </button>
+                <button onclick="showScreen('settings-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-cog text-xl"></i>
+                    <span class="mt-1">Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Individual Chat Screen -->
+        <div id="individual-chat-screen" class="screen">
+            <!-- Chat Header -->
+            <div class="whatsapp-green-500 text-white p-3 flex items-center shadow-md">
+                <button onclick="showScreen('chat-list-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <img src="https://placehold.co/40x40/1e88e5/ffffff?text=JD" alt="Contact Photo" class="w-10 h-10 rounded-full mr-2 object-cover">
+                <div class="flex-grow">
+                    <span class="font-semibold text-lg">John Doe</span>
+                    <p class="text-xs opacity-80">online</p>
+                </div>
+                <div class="flex space-x-4 text-xl">
+                    <i class="fas fa-video cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-phone-alt cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-ellipsis-v cursor-pointer hover:opacity-80 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div class="flex-grow overflow-y-auto p-4 bg-zinc-200" style="background-image: url('https://placehold.co/600x600/e0f7fa/c2e6f4?text=Chat+Background'); background-size: cover; background-position: center;">
+                <div class="flex justify-center mb-4">
+                    <span class="bg-gray-300 text-gray-700 text-xs px-3 py-1 rounded-full shadow-sm">Today</span>
+                </div>
+
+                <!-- Received Message -->
+                <div class="flex justify-start mb-2">
+                    <div class="chat-bubble-received p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Hey, how's it going?</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">10:45 AM</span>
+                    </div>
+                </div>
+
+                <!-- Sent Message -->
+                <div class="flex justify-end mb-2">
+                    <div class="chat-bubble-sent p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Going great, thanks! Just finishing up some work.</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1"><i class="fas fa-check-double text-blue-500"></i> 10:47 AM</span>
+                    </div>
+                </div>
+
+                <!-- Received Message 2 -->
+                <div class="flex justify-start mb-2">
+                    <div class="chat-bubble-received p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Nice! Anything exciting planned for the weekend?</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">10:48 AM</span>
+                    </div>
+                </div>
+
+                <!-- Sent Message 2 -->
+                <div class="flex justify-end mb-2">
+                    <div class="chat-bubble-sent p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Maybe a hike if the weather holds up. You?</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1"><i class="fas fa-check-double text-blue-500"></i> 10:49 AM</span>
+                    </div>
+                </div>
+
+                <!-- Received Message 3 -->
+                <div class="flex justify-start mb-2">
+                    <div class="chat-bubble-received p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Sounds fun! I'm just planning to relax.</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">10:50 AM</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Input Area -->
+            <div class="p-2 flex items-center bg-gray-100 shadow-inner">
+                <i class="far fa-smile text-2xl text-gray-500 mx-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <input type="text" placeholder="Message" class="flex-grow bg-white border border-gray-300 rounded-full py-2.5 px-4 focus:outline-none focus:ring-2 focus:ring-whatsapp-green-500 transition duration-200">
+                <i class="fas fa-paperclip text-2xl text-gray-500 mx-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <i class="fas fa-camera text-2xl text-gray-500 mr-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <div class="whatsapp-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl ml-1 cursor-pointer shadow-md hover:bg-whatsapp-green-600 transition duration-300 transform hover:scale-105">
+                    <i class="fas fa-microphone"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Chat Screen -->
+        <div id="group-chat-screen" class="screen">
+            <!-- Group Chat Header -->
+            <div class="whatsapp-green-500 text-white p-3 flex items-center shadow-md">
+                <button onclick="showScreen('chat-list-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <img src="https://placehold.co/40x40/8bc34a/ffffff?text=FG" alt="Group Photo" class="w-10 h-10 rounded-full mr-2 object-cover">
+                <div class="flex-grow">
+                    <span class="font-semibold text-lg">Family Group</span>
+                    <p class="text-xs opacity-80">Mom, Dad, Jane, John, +3 others</p>
+                </div>
+                <div class="flex space-x-4 text-xl">
+                    <i class="fas fa-video cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-phone-alt cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-ellipsis-v cursor-pointer hover:opacity-80 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- Group Chat Messages Area -->
+            <div class="flex-grow overflow-y-auto p-4 bg-zinc-200" style="background-image: url('https://placehold.co/600x600/e0f7fa/c2e6f4?text=Chat+Background'); background-size: cover; background-position: center;">
+                <div class="flex justify-center mb-4">
+                    <span class="bg-gray-300 text-gray-700 text-xs px-3 py-1 rounded-full shadow-sm">Yesterday</span>
+                </div>
+
+                <!-- Group Message (Received) -->
+                <div class="flex justify-start mb-2">
+                    <div class="p-3 rounded-xl max-w-[75%] bg-blue-100 shadow-sm">
+                        <span class="text-sm font-semibold text-blue-800">Mom</span>
+                        <p class="text-gray-800">Who's bringing dessert for dinner?</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">6:00 PM</span>
+                    </div>
+                </div>
+
+                <!-- Group Message (Received, different sender) -->
+                <div class="flex justify-start mb-2">
+                    <div class="p-3 rounded-xl max-w-[75%] bg-purple-100 shadow-sm">
+                        <span class="text-sm font-semibold text-purple-800">Jane</span>
+                        <p class="text-gray-800">I can bake a cake!</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">6:05 PM</span>
+                    </div>
+                </div>
+
+                <!-- Group Message (Sent by 'You') -->
+                <div class="flex justify-end mb-2">
+                    <div class="chat-bubble-sent p-3 rounded-xl max-w-[75%] shadow-sm">
+                        <p class="text-gray-800">Sounds good, Jane! I'll bring drinks.</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1"><i class="fas fa-check-double text-blue-500"></i> 6:10 PM</span>
+                    </div>
+                </div>
+
+                <!-- Another received message -->
+                <div class="flex justify-start mb-2">
+                    <div class="p-3 rounded-xl max-w-[75%] bg-red-100 shadow-sm">
+                        <span class="text-sm font-semibold text-red-800">Dad</span>
+                        <p class="text-gray-800">I'll make sure the grill is ready!</p>
+                        <span class="text-xs text-gray-600 float-right ml-4 mt-1">6:15 PM</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message Input Area (same as individual chat) -->
+            <div class="p-2 flex items-center bg-gray-100 shadow-inner">
+                <i class="far fa-smile text-2xl text-gray-500 mx-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <input type="text" placeholder="Message" class="flex-grow bg-white border border-gray-300 rounded-full py-2.5 px-4 focus:outline-none focus:ring-2 focus:ring-whatsapp-green-500 transition duration-200">
+                <i class="fas fa-paperclip text-2xl text-gray-500 mx-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <i class="fas fa-camera text-2xl text-gray-500 mr-2 cursor-pointer hover:text-gray-700 transition duration-200"></i>
+                <div class="whatsapp-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl ml-1 cursor-pointer shadow-md hover:bg-whatsapp-green-600 transition duration-300 transform hover:scale-105">
+                    <i class="fas fa-microphone"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Screen (Updates) -->
+        <div id="status-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center justify-between shadow-md">
+                <span class="text-xl font-bold">Updates</span>
+                <div class="flex space-x-5">
+                    <i class="fas fa-camera text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-ellipsis-v text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- My Status -->
+            <div class="p-4 border-b border-gray-200 bg-gray-50">
+                <div class="flex items-center">
+                    <div class="relative w-14 h-14 rounded-full border-2 border-whatsapp-green-500 p-[2px] flex-shrink-0">
+                         <img src="https://placehold.co/50x50/333/ffffff?text=YOU" alt="Your Photo" class="w-full h-full rounded-full object-cover">
+                         <div class="absolute bottom-0 right-0 whatsapp-green-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-sm border-2 border-white">
+                            <i class="fas fa-plus"></i>
+                         </div>
+                    </div>
+                    <div class="ml-4 flex-grow">
+                        <span class="font-semibold text-gray-800 text-lg">My status</span>
+                        <p class="text-sm text-gray-600">Tap to add status update</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Updates -->
+            <div class="flex-grow overflow-y-auto bg-white">
+                <p class="text-whatsapp-green-500 font-semibold px-4 py-3 text-sm">Recent updates</p>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <div class="relative w-14 h-14 rounded-full border-2 border-whatsapp-green-500 p-[2px]">
+                        <img src="https://placehold.co/50x50/ffb300/ffffff?text=WK" alt="Contact Photo" class="w-full h-full rounded-full object-cover">
+                    </div>
+                    <div class="ml-4 flex-grow">
+                        <span class="font-semibold text-gray-800">Work Team</span>
+                        <p class="text-sm text-gray-600">30 minutes ago</p>
+                    </div>
+                </div>
+                 <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <div class="relative w-14 h-14 rounded-full border-2 border-whatsapp-green-500 p-[2px]">
+                        <img src="https://placehold.co/50x50/e91e63/ffffff?text=Mo" alt="Contact Photo" class="w-full h-full rounded-full object-cover">
+                    </div>
+                    <div class="ml-4 flex-grow">
+                        <span class="font-semibold text-gray-800">Mom</span>
+                        <p class="text-sm text-gray-600">2 hours ago</p>
+                    </div>
+                </div>
+                <p class="text-whatsapp-green-500 font-semibold px-4 py-3 text-sm mt-4">Viewed updates</p>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <div class="relative w-14 h-14 rounded-full border-2 border-gray-300 p-[2px]">
+                        <img src="https://placehold.co/50x50/1e88e5/ffffff?text=JD" alt="Contact Photo" class="w-full h-full rounded-full object-cover">
+                    </div>
+                    <div class="ml-4 flex-grow">
+                        <span class="font-semibold text-gray-800">John Doe</span>
+                        <p class="text-sm text-gray-600">Today, 9:00 AM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Status FAB (Pen icon) -->
+            <button class="absolute bottom-36 right-4 bg-gray-300 text-gray-800 w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-lg hover:bg-gray-400 transition duration-300 transform hover:scale-105">
+                <i class="fas fa-pen"></i>
+            </button>
+             <!-- New Camera Status FAB -->
+            <button class="absolute bottom-20 right-4 whatsapp-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg hover:bg-whatsapp-green-500 transition duration-300 transform hover:scale-105">
+                <i class="fas fa-camera"></i>
+            </button>
+
+
+            <!-- Bottom Navigation Bar -->
+            <div class="bg-gray-100 border-t border-gray-200 py-2 flex justify-around text-gray-500 text-xs shadow-inner">
+                <button onclick="showScreen('chat-list-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-comments text-xl"></i>
+                    <span class="mt-1">Chats</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-circle-notch text-xl text-whatsapp-green-500"></i>
+                    <span class="mt-1 text-whatsapp-green-500 font-semibold">Updates</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-users text-xl"></i>
+                    <span class="mt-1">Communities</span>
+                </button>
+                <button onclick="showScreen('calls-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-phone-alt text-xl"></i>
+                    <span class="mt-1">Calls</span>
+                </button>
+                <button onclick="showScreen('settings-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-cog text-xl"></i>
+                    <span class="mt-1">Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Calls Screen -->
+        <div id="calls-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center justify-between shadow-md">
+                <span class="text-xl font-bold">Calls</span>
+                <div class="flex space-x-5">
+                    <i class="fas fa-search text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                    <i class="fas fa-ellipsis-v text-lg cursor-pointer hover:opacity-80 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- Calls List Content -->
+            <div class="flex-grow overflow-y-auto bg-gray-50">
+                <div class="p-4 bg-white border-b border-gray-200 mb-4">
+                    <p class="text-gray-700 text-sm">To start a call, tap <i class="fas fa-phone-alt text-whatsapp-green-500"></i> at the bottom of the screen.</p>
+                </div>
+                <!-- Call Item -->
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/1e88e5/ffffff?text=JD" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <span class="font-semibold text-gray-800">John Doe</span>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-arrow-up text-red-500 mr-1 text-xs"></i> <!-- Outgoing Call -->
+                            <span>Yesterday, 11:30 AM</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-phone-alt text-whatsapp-green-500 text-xl hover:text-whatsapp-green-600 transition duration-200"></i>
+                </div>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/e91e63/ffffff?text=Mo" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <span class="font-semibold text-gray-800">Mom</span>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-arrow-down text-whatsapp-green-500 mr-1 text-xs"></i> <!-- Incoming Call -->
+                            <span>Today, 9:00 AM</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-video text-whatsapp-green-500 text-xl hover:text-whatsapp-green-600 transition duration-200"></i>
+                </div>
+                <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                    <img src="https://placehold.co/50x50/ffb300/ffffff?text=WK" alt="Contact Photo" class="w-12 h-12 rounded-full mr-4 object-cover">
+                    <div class="flex-grow">
+                        <span class="font-semibold text-gray-800">Work Team</span>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-arrow-up text-red-500 mr-1 text-xs"></i> <!-- Outgoing Call -->
+                            <span>Monday, 4:00 PM</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-phone-alt text-whatsapp-green-500 text-xl hover:text-whatsapp-green-600 transition duration-200"></i>
+                </div>
+            </div>
+
+            <!-- New Call FAB -->
+            <button class="absolute bottom-20 right-4 whatsapp-green-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg hover:bg-whatsapp-green-500 transition duration-300 transform hover:scale-105">
+                <i class="fas fa-phone-alt"></i>
+            </button>
+
+            <!-- Bottom Navigation Bar -->
+            <div class="bg-gray-100 border-t border-gray-200 py-2 flex justify-around text-gray-500 text-xs shadow-inner">
+                <button onclick="showScreen('chat-list-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-comments text-xl"></i>
+                    <span class="mt-1">Chats</span>
+                </button>
+                <button onclick="showScreen('status-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-circle-notch text-xl"></i>
+                    <span class="mt-1">Updates</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-users text-xl"></i>
+                    <span class="mt-1">Communities</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-phone-alt text-xl text-whatsapp-green-500"></i>
+                    <span class="mt-1 text-whatsapp-green-500 font-semibold">Calls</span>
+                </button>
+                <button onclick="showScreen('settings-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-cog text-xl"></i>
+                    <span class="mt-1">Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center shadow-md">
+                <button onclick="showScreen('chat-list-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <span class="text-xl font-semibold">Settings</span>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="flex items-center p-4 border-b border-gray-200 hover:bg-gray-100 cursor-pointer transition duration-150">
+                <img src="https://placehold.co/60x60/333/ffffff?text=YOU" alt="Your Profile Picture" class="w-16 h-16 rounded-full mr-4 object-cover">
+                <div class="flex-grow">
+                    <span class="font-semibold text-lg text-gray-800">Your Name</span>
+                    <p class="text-sm text-gray-600">Hey there! I am using WhatsApp.</p>
+                </div>
+                <i class="fas fa-qrcode text-xl text-whatsapp-green-500 hover:text-whatsapp-green-600 transition duration-200"></i>
+            </div>
+
+            <!-- Settings Options -->
+            <div class="flex-grow overflow-y-auto bg-white">
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <i class="fas fa-key text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Account</span>
+                        <p class="text-sm text-gray-600">Security notifications, change number</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150" onclick="showScreen('privacy-settings-screen')">
+                    <i class="fas fa-lock text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Privacy</span>
+                        <p class="text-sm text-gray-600">Block contacts, disappearing messages</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <i class="fas fa-comments text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Chats</span>
+                        <p class="text-sm text-gray-600">Theme, wallpapers, chat history</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150" onclick="showScreen('notifications-settings-screen')">
+                    <i class="fas fa-bell text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Notifications</span>
+                        <p class="text-sm text-gray-600">Message, group & call tones</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <i class="fas fa-database text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Storage and data</span>
+                        <p class="text-sm text-gray-600">Network usage, auto-download</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <i class="fas fa-question-circle text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Help</span>
+                        <p class="text-sm text-gray-600">Help Center, contact us, privacy policy</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <i class="fas fa-user-friends text-xl text-gray-600 w-8"></i>
+                    <div class="ml-4">
+                        <span class="block font-semibold text-gray-800">Invite a friend</span>
+                    </div>
+                </button>
+            </div>
+
+             <!-- Bottom Navigation Bar (WhatsApp style) -->
+            <div class="bg-gray-100 border-t border-gray-200 py-2 flex justify-around text-gray-500 text-xs shadow-inner">
+                <button onclick="showScreen('chat-list-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-comments text-xl"></i>
+                    <span class="mt-1">Chats</span>
+                </button>
+                <button onclick="showScreen('status-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-circle-notch text-xl"></i>
+                    <span class="mt-1">Updates</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-users text-xl"></i>
+                    <span class="mt-1">Communities</span>
+                </button>
+                <button onclick="showScreen('calls-screen')" class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-phone-alt text-xl"></i>
+                    <span class="mt-1">Calls</span>
+                </button>
+                <button class="flex flex-col items-center p-2 rounded-lg hover:bg-gray-200 transition duration-200">
+                    <i class="fas fa-cog text-xl text-whatsapp-green-500"></i>
+                    <span class="mt-1 text-whatsapp-green-500 font-semibold">Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Privacy Settings Screen -->
+        <div id="privacy-settings-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center shadow-md">
+                <button onclick="showScreen('settings-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <span class="text-xl font-semibold">Privacy</span>
+            </div>
+
+            <!-- Privacy Options -->
+            <div class="flex-grow overflow-y-auto bg-white">
+                <p class="text-gray-700 px-4 py-3 font-semibold text-sm">WHO CAN SEE MY PERSONAL INFO</p>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Last seen & online</span>
+                        <p class="text-sm text-gray-600">My contacts</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Profile photo</span>
+                        <p class="text-sm text-gray-600">Everyone</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">About</span>
+                        <p class="text-sm text-gray-600">Everyone</p>
+                    </div>
+                </button>
+                 <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Status</span>
+                        <p class="text-sm text-gray-600">My contacts</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Read receipts</span>
+                        <p class="text-sm text-gray-600">Enabled</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-whatsapp-green-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all whatsapp-green-500 peer-checked:bg-whatsapp-green-500"></div>
+                    </label>
+                </button>
+
+                <p class="text-gray-700 px-4 py-3 font-semibold text-sm mt-4">CHATS</p>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Groups</span>
+                        <p class="text-sm text-gray-600">My contacts</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Live location</span>
+                        <p class="text-sm text-gray-600">None</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Calls</span>
+                        <p class="text-sm text-gray-600">Silence unknown callers</p>
+                    </div>
+                </button>
+                 <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Blocked contacts</span>
+                        <p class="text-sm text-gray-600">2</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Fingerprint lock</span>
+                        <p class="text-sm text-gray-600">Disabled</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Notifications Settings Screen -->
+        <div id="notifications-settings-screen" class="screen">
+            <!-- Top Bar -->
+            <div class="whatsapp-green-500 text-white p-4 flex items-center shadow-md">
+                <button onclick="showScreen('settings-screen')" class="mr-4 text-xl hover:opacity-80 transition duration-200"><i class="fas fa-arrow-left"></i></button>
+                <span class="text-xl font-semibold">Notifications</span>
+            </div>
+
+            <!-- Notification Options -->
+            <div class="flex-grow overflow-y-auto bg-white">
+                <p class="text-gray-700 px-4 py-3 font-semibold text-sm">MESSAGES</p>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Conversation tones</span>
+                        <p class="text-sm text-gray-600">Play sounds for incoming and outgoing messages</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-whatsapp-green-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all whatsapp-green-500 peer-checked:bg-whatsapp-green-500"></div>
+                    </label>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Message notifications</span>
+                        <p class="text-sm text-gray-600">Sound: Default</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Light</span>
+                        <p class="text-sm text-gray-600">White</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Use high priority notifications</span>
+                        <p class="text-sm text-gray-600">Show previews of notifications at the top of the screen</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-whatsapp-green-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all whatsapp-green-500 peer-checked:bg-whatsapp-green-500"></div>
+                    </label>
+                </button>
+
+                <p class="text-gray-700 px-4 py-3 font-semibold text-sm mt-4">GROUPS</p>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Group notifications</span>
+                        <p class="text-sm text-gray-600">Sound: Default</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Light</span>
+                        <p class="text-sm text-gray-600">White</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Use high priority notifications</span>
+                        <p class="text-sm text-gray-600">Show previews of notifications at the top of the screen</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" value="" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-whatsapp-green-500 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all whatsapp-green-500 peer-checked:bg-whatsapp-green-500"></div>
+                    </label>
+                </button>
+
+                 <p class="text-gray-700 px-4 py-3 font-semibold text-sm mt-4">CALLS</p>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Ringtone</span>
+                        <p class="text-sm text-gray-600">Default</p>
+                    </div>
+                </button>
+                <button class="flex items-center p-4 w-full text-left border-b border-gray-200 hover:bg-gray-100 focus:outline-none transition duration-150">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-gray-800">Vibrate</span>
+                        <p class="text-sm text-gray-600">Default</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Navigation Flow Diagram -->
+    <div class="flow-diagram-container">
+        <h2>WhatsApp Navigation Flow</h2>
+        <svg class="flow-diagram-svg" viewBox="0 0 600 850">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#075e54" />
+                </marker>
+            </defs>
+
+            <!-- Nodes -->
+            <rect class="flow-diagram-node" x="250" y="50" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="300" y="75">Login</text>
+
+            <rect class="flow-diagram-node" x="250" y="150" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="300" y="175">SMS Verify</text>
+
+            <rect class="flow-diagram-node" x="250" y="250" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="300" y="275">Chat List</text>
+
+            <rect class="flow-diagram-node" x="50" y="350" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="100" y="375">Ind. Chat</text>
+
+            <rect class="flow-diagram-node" x="200" y="350" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="250" y="375">Group Chat</text>
+
+            <rect class="flow-diagram-node" x="350" y="350" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="400" y="375">Status</text>
+
+            <rect class="flow-diagram-node" x="500" y="350" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="550" y="375">Calls</text>
+
+            <rect class="flow-diagram-node" x="250" y="450" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="300" y="475">Settings</text>
+
+            <rect class="flow-diagram-node" x="150" y="550" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="200" y="575">Privacy Settings</text>
+
+            <rect class="flow-diagram-node" x="350" y="550" width="100" height="40" rx="5" ry="5" />
+            <text class="flow-diagram-text" x="400" y="575">Notifications</text>
+
+
+            <!-- Arrows -->
+            <path class="flow-diagram-arrow" d="M300,90 V150" />
+            <path class="flow-diagram-arrow" d="M300,190 V250" />
+
+            <!-- From Chat List -->
+            <path class="flow-diagram-arrow" d="M260,290 V350 H100" /> <!-- To Individual Chat -->
+            <path class="flow-diagram-arrow" d="M280,290 V350 H250" /> <!-- To Group Chat -->
+            <path class="flow-diagram-arrow" d="M300,290 V350 H400" /> <!-- To Status -->
+            <path class="flow-diagram-arrow" d="M320,290 V350 H550" /> <!-- To Calls -->
+            <path class="flow-diagram-arrow" d="M300,290 C300,320 300,400 300,450" /> <!-- To Settings -->
+
+            <!-- From Settings -->
+            <path class="flow-diagram-arrow" d="M280,490 V550 H200" /> <!-- To Privacy Settings -->
+            <path class="flow-diagram-arrow" d="M320,490 V550 H400" /> <!-- To Notifications Settings -->
+
+        </svg>
+    </div>
+
+    <script>
+        // Function to show a specific screen and hide others
+        function showScreen(screenId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize the first screen on load
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('login-screen'); // Start with the login screen
+        });
+    </script>
+</body>
+</html>
